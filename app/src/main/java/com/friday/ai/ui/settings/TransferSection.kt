@@ -33,7 +33,7 @@ import java.util.Date
 import java.util.Locale
 import org.koin.androidx.compose.koinViewModel
 
-/** "Перенос на другой телефон": export everything to one encrypted file, or import one. */
+/** "Transfer to another phone": export everything to one encrypted file, or import one. */
 @Composable
 fun TransferSection(viewModel: TransferViewModel = koinViewModel()) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -49,8 +49,8 @@ fun TransferSection(viewModel: TransferViewModel = koinViewModel()) {
 
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(
-            "Ключ Groq, голосовой профиль, память, выученные команды, история и настройки — в одном " +
-                "файле, зашифрованном вашим паролем. Сохраните его и откройте на новом телефоне.",
+            "Groq key, voice profile, memory, learned commands, history and settings in one " +
+                "password-encrypted file. Save it and open it on your new phone.",
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
@@ -59,12 +59,12 @@ fun TransferSection(viewModel: TransferViewModel = koinViewModel()) {
                 onClick = { createFile.launch("friday-${today()}.friday") },
                 enabled = state !is TransferViewModel.State.Working,
                 modifier = Modifier.weight(1f)
-            ) { Text("Экспорт") }
+            ) { Text("Export") }
             HudOutlinedButton(
                 onClick = { openFile.launch(arrayOf("*/*")) },
                 enabled = state !is TransferViewModel.State.Working,
                 modifier = Modifier.weight(1f)
-            ) { Text("Импорт") }
+            ) { Text("Import") }
         }
         when (val s = state) {
             TransferViewModel.State.Working -> LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
@@ -99,26 +99,26 @@ private fun PassphraseDialog(export: Boolean, onDismiss: () -> Unit, onConfirm: 
     val ok = longEnough && (!export || pass == repeat)
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(if (export) "Пароль для файла" else "Пароль от файла") },
+        title = { Text(if (export) "Set file password" else "File password") },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (export) {
                     Text(
-                        "Без него файл не открыть — ни вам, ни кому-то ещё. Восстановить пароль нельзя.",
+                        "Nobody can open the file without this password. It cannot be recovered.",
                         style = MaterialTheme.typography.bodySmall
                     )
                 }
                 OutlinedTextField(
                     value = pass, onValueChange = { pass = it }, singleLine = true,
-                    label = { Text("Пароль") }, visualTransformation = PasswordVisualTransformation(),
+                    label = { Text("Password") }, visualTransformation = PasswordVisualTransformation(),
                     supportingText = if (export && pass.isNotEmpty() && !longEnough) {
-                        { Text("Не меньше ${SettingsArchive.MIN_PASSPHRASE} символов") }
+                        { Text("At least ${SettingsArchive.MIN_PASSPHRASE} characters") }
                     } else null
                 )
                 if (export) {
                     OutlinedTextField(
                         value = repeat, onValueChange = { repeat = it }, singleLine = true,
-                        label = { Text("Ещё раз") }, visualTransformation = PasswordVisualTransformation(),
+                        label = { Text("Repeat password") }, visualTransformation = PasswordVisualTransformation(),
                         isError = repeat.isNotEmpty() && repeat != pass
                     )
                 }
@@ -126,10 +126,10 @@ private fun PassphraseDialog(export: Boolean, onDismiss: () -> Unit, onConfirm: 
         },
         confirmButton = {
             TextButton(onClick = { onConfirm(pass.toCharArray()) }, enabled = ok) {
-                Text(if (export) "Сохранить" else "Открыть")
+                Text(if (export) "Save" else "Open")
             }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Отмена") } }
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } }
     )
 }
 
@@ -137,27 +137,27 @@ private fun PassphraseDialog(export: Boolean, onDismiss: () -> Unit, onConfirm: 
 private fun ReviewDialog(summary: SettingsTransfer.Summary, onConfirm: () -> Unit, onDismiss: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Заменить всё на этом телефоне?") },
+        title = { Text("Replace everything on this phone?") },
         text = {
             Column {
-                Text("Файл от ${date(summary.createdAt)}, Пятница ${summary.appVersion}:")
+                Text("File from ${date(summary.createdAt)}, MAX ${summary.appVersion}:")
                 Spacer(Modifier.height(8.dp))
-                Text("• ключ Groq: ${if (summary.hasApiKey) "есть" else "нет"}")
-                Text("• голосовой профиль: ${if (summary.hasVoiceProfile) "есть" else "нет"}")
-                Text("• фактов в памяти: ${summary.memories}")
-                Text("• выученных команд: ${summary.learnedCommands}")
-                Text("• сообщений в истории: ${summary.chatMessages}")
-                Text("• дел «по пути»: ${summary.errands}")
+                Text("• Groq key: ${if (summary.hasApiKey) "present" else "absent"}")
+                Text("• voice profile: ${if (summary.hasVoiceProfile) "present" else "absent"}")
+                Text("• memory facts: ${summary.memories}")
+                Text("• learned commands: ${summary.learnedCommands}")
+                Text("• history messages: ${summary.chatMessages}")
+                Text("• errands: ${summary.errands}")
                 Spacer(Modifier.height(8.dp))
                 Text(
-                    "Текущие настройки, память и история будут заменены. Gmail, если был подключён, " +
-                        "может попросить вход заново.",
+                    "Current settings, memory and history will be replaced. Gmail, if connected, " +
+                        "may require signing in again.",
                     style = MaterialTheme.typography.bodySmall
                 )
             }
         },
-        confirmButton = { TextButton(onClick = onConfirm) { Text("Заменить") } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Отмена") } }
+        confirmButton = { TextButton(onClick = onConfirm) { Text("Replace") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } }
     )
 }
 
