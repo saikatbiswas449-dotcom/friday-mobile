@@ -30,16 +30,16 @@ import org.koin.androidx.compose.koinViewModel
 
 private val choices = listOf(
     Triple(
-        LockPolicy.Level.SAFE_ONLY, "Только безопасные",
-        "Музыка, будильники, фонарик, погода. Звонки и сообщения — после разблокировки."
+        LockPolicy.Level.SAFE_ONLY, "Safe actions only",
+        "Music, alarms, flashlight and weather. Calls and messages require unlocking."
     ),
     Triple(
-        LockPolicy.Level.VOICE, "После проверки голоса",
-        "Записанный голосовой профиль подтверждает вас; без него — экран разблокировки Android."
+        LockPolicy.Level.VOICE, "After voice verification",
+        "Your enrolled voice profile verifies you; otherwise Android requests unlocking."
     ),
     Triple(
-        LockPolicy.Level.UNLOCK, "Только после разблокировки",
-        "Звонки и сообщения всегда сначала через отпечаток, лицо или PIN."
+        LockPolicy.Level.UNLOCK, "Only after unlocking",
+        "Calls and messages always require fingerprint, face or PIN first."
     )
 )
 
@@ -56,10 +56,10 @@ fun LockPanel(viewModel: LockLevelViewModel = koinViewModel()) {
         onPauseOrDispose { }
     }
 
-    HudPanel("Заблокированный экран", index = 14) {
+    HudPanel("Lock screen", index = 14) {
         HudNote(
-            "Что Пятница делает, пока телефон заблокирован. Разблокировка — экран самого Android: " +
-                "Пятница не видит и не хранит ваш PIN."
+            "Choose what MAX can do while the phone is locked. Unlocking uses Android itself: " +
+                "MAX does not see or store your PIN."
         )
         choices.forEach { (option, title, note) ->
             HudSwitchRow(
@@ -71,27 +71,27 @@ fun LockPanel(viewModel: LockLevelViewModel = koinViewModel()) {
             )
         }
         HudNote(
-            "На экране блокировки видно только, что Пятница делает: слушает, обрабатывает, отвечает. " +
-                "Ваши слова и ответ — после «Разблокировать для деталей»."
+            "The lock screen only shows MAX activity: listening, processing or responding. " +
+                "Your words and reply appear only after unlocking for details."
         )
         HudReadout(
-            "Уведомления",
-            if (notifications) "РАЗРЕШЕНЫ" else "ВЫКЛЮЧЕНЫ",
+            "Notifications",
+            if (notifications) "ALLOWED" else "DISABLED",
             valueColor = if (notifications) ArcCyan else ErrorColor
         )
         HudReadout(
-            "Полноэкранные уведомления",
-            if (fullScreen) "РАЗРЕШЕНЫ" else "НЕ РАЗРЕШЕНЫ",
+            "Full-screen notifications",
+            if (fullScreen) "ALLOWED" else "NOT ALLOWED",
             valueColor = if (fullScreen) ArcCyan else ErrorColor
         )
-        HudReadout("Последний показ", outcomeText(outcome))
+        HudReadout("Last display", outcomeText(outcome))
         if (!fullScreen || !notifications) {
             HudNote(
-                "Чтобы показывать ответы и экран разблокировки поверх блокировки, " +
-                    "разрешите Friday полноэкранные уведомления."
+                "To display replies and the unlock screen over the lock screen, " +
+                    "allow MAX full-screen notifications."
             )
             HudOutlinedButton(onClick = { openFullScreenSettings(context) }, modifier = Modifier.fillMaxWidth()) {
-                Text("Разрешить полноэкранные уведомления")
+                Text("Allow full-screen notifications")
             }
         }
     }
@@ -99,12 +99,12 @@ fun LockPanel(viewModel: LockLevelViewModel = koinViewModel()) {
 
 /** What the last attempt really showed — an allowed permission alone proves nothing. */
 private fun outcomeText(outcome: LockScreen.Outcome?): String = when (outcome) {
-    null -> "ЕЩЁ НЕ БЫЛО"
-    LockScreen.Outcome.ACTIVITY_VISIBLE -> "ПАНЕЛЬ НА ЭКРАНЕ"
-    LockScreen.Outcome.NOTIFICATION_ONLY -> "ТОЛЬКО УВЕДОМЛЕНИЕ"
-    LockScreen.Outcome.FSI_DENIED -> "УВЕДОМЛЕНИЕ (НЕТ ПОЛНОЭКРАННЫХ)"
-    LockScreen.Outcome.NOTIFICATIONS_BLOCKED -> "ТОЛЬКО ГОЛОС"
-    LockScreen.Outcome.FAILED -> "НЕ УДАЛОСЬ"
+    null -> "NOT YET"
+    LockScreen.Outcome.ACTIVITY_VISIBLE -> "PANEL VISIBLE"
+    LockScreen.Outcome.NOTIFICATION_ONLY -> "NOTIFICATION ONLY"
+    LockScreen.Outcome.FSI_DENIED -> "NOTIFICATION (NO FULL SCREEN)"
+    LockScreen.Outcome.NOTIFICATIONS_BLOCKED -> "VOICE ONLY"
+    LockScreen.Outcome.FAILED -> "FAILED"
 }
 
 private fun openFullScreenSettings(context: Context) {
