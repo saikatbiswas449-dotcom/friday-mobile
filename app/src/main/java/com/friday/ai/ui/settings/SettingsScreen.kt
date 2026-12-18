@@ -96,16 +96,16 @@ fun SettingsScreen(
     HudBackground {
         Column(Modifier.fillMaxSize()) {
             HudTopBar(
-                title = "СИСТЕМЫ",
-                status = HudStatus("Настройки"),
+                title = "SYSTEMS",
+                status = HudStatus("Settings"),
                 navigation = {
                     IconButton(onClick = onNavigateBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Назад", tint = OnBackground)
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back", tint = OnBackground)
                     }
                 },
                 actions = {
                     IconButton(onClick = onOpenDiagnostics) {
-                        Icon(Icons.Filled.MonitorHeart, contentDescription = "Диагностика", tint = ArcCyan)
+                        Icon(Icons.Filled.MonitorHeart, contentDescription = "Diagnostics", tint = ArcCyan)
                     }
                 }
             )
@@ -126,22 +126,22 @@ fun SettingsScreen(
                 MailPanel(viewModel)
                 LearnedPanel(viewModel)
                 MapsPanel(viewModel)
-                HudPanel("Режимы", index = 9) {
+                HudPanel("Modes", index = 9) {
                     HudNote(
-                        "Несколько действий под одним именем, созданные голосом: «создай режим отдыха: " +
-                            "беззвучный и яркость на минимум». «Выключи режим» возвращает всё как было."
+                        "Group actions under one name using voice: create a relaxation mode: " +
+                            "silent mode and minimum brightness. Turning off the mode restores previous settings."
                     )
                     HudOutlinedButton(onClick = onOpenModes, modifier = Modifier.fillMaxWidth()) {
-                        Text("Открыть режимы")
+                        Text("Open modes")
                     }
                 }
-                HudPanel("Память", index = 10) {
-                    HudNote("Карта того, что Пятница знает о вас: факты и разговоры, из которых они взялись.")
+                HudPanel("Memory", index = 10) {
+                    HudNote("See what MAX knows about you: facts and the conversations they came from.")
                     HudOutlinedButton(onClick = onOpenDashboard, modifier = Modifier.fillMaxWidth()) {
-                        Text("Что Пятница знает обо мне")
+                        Text("What MAX knows about me")
                     }
                 }
-                HudPanel("Перенос на другой телефон", index = 11) { TransferSection() }
+                HudPanel("Transfer to another phone", index = 11) { TransferSection() }
                 LocationPanel()
                 QuickLinksPanel()
                 LockPanel()
@@ -163,16 +163,16 @@ private fun IntelligencePanel(viewModel: SettingsViewModel) {
     val models by viewModel.models.collectAsStateWithLifecycle()
     var expanded by remember { mutableStateOf(false) }
 
-    HudPanel("Интеллект · Groq", index = 1) {
+    HudPanel("Intelligence · Groq", index = 1) {
         HudReadout(
-            "Статус",
-            if (apiKey.isBlank()) "НЕТ КЛЮЧА" else "КЛЮЧ ЗАДАН",
+            "Status",
+            if (apiKey.isBlank()) "NO KEY" else "KEY SET",
             valueColor = if (apiKey.isBlank()) ErrorColor else ArcCyan
         )
         OutlinedTextField(
             value = apiKey,
             onValueChange = viewModel::onApiKeyChange,
-            label = { Text("Ключ Groq API") },
+            label = { Text("Groq API key") },
             placeholder = { Text("gsk_…") },
             visualTransformation = PasswordVisualTransformation(),
             modifier = Modifier.fillMaxWidth(),
@@ -184,7 +184,7 @@ private fun IntelligencePanel(viewModel: SettingsViewModel) {
                 value = model,
                 onValueChange = {},
                 readOnly = true,
-                label = { Text("Модель") },
+                label = { Text("Model") },
                 trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
                 colors = hudFieldColors(),
                 modifier = Modifier.fillMaxWidth().menuAnchor(MenuAnchorType.PrimaryNotEditable)
@@ -202,9 +202,9 @@ private fun IntelligencePanel(viewModel: SettingsViewModel) {
             }
         }
         HudButton(onClick = viewModel::saveSettings, modifier = Modifier.fillMaxWidth()) {
-            Text(if (isSaved) "Сохранено" else "Сохранить")
+            Text(if (isSaved) "Saved" else "Save")
         }
-        HudNote("Ключ хранится зашифрованным (Android Keystore) и уходит только в Groq.")
+        HudNote("The key is encrypted using Android Keystore and sent only to Groq.")
     }
 }
 
@@ -217,15 +217,15 @@ private fun ChatsPanel(viewModel: SettingsViewModel) {
     val needsAccess = { on: Boolean ->
         if (on && !FridayNotificationListener.isEnabled(context)) FridayNotificationListener.openSettings(context)
     }
-    HudPanel("Звонки и сообщения", index = 5) {
+    HudPanel("Calls and messages", index = 5) {
         HudNote(
-            "Пятница собирает сообщения WhatsApp, Telegram и SMS, не читая их вслух, и пропускает " +
-                "рекламу. Спросите «есть непрочитанные?» — назовёт, кто писал; ответ: «ответь ему, что еду». " +
-                "Нужен доступ к уведомлениям."
+            "MAX collects WhatsApp, Telegram and SMS messages without reading them aloud and skips " +
+                "ads. Ask about unread messages to hear who wrote; ask MAX to reply that you are on your way. " +
+                "Notification access is required."
         )
         HudSwitchRow(
-            title = "Объявлять звонки",
-            subtitle = "Говорит, кто звонит: телефон, WhatsApp или Telegram",
+            title = "Announce calls",
+            subtitle = "Announces callers from phone, WhatsApp or Telegram",
             checked = announceCalls,
             onChange = { needsAccess(it); viewModel.onAnnounceCallsChange(it) }
         )
@@ -245,26 +245,26 @@ private fun MailPanel(viewModel: SettingsViewModel) {
     LaunchedEffect(gmail.consent) {
         gmail.consent?.let { consentLauncher.launch(IntentSenderRequest.Builder(it).build()) }
     }
-    HudPanel("Почта · Gmail", index = 6) {
+    HudPanel("Mail · Gmail", index = 6) {
         HudReadout(
-            "Аккаунт",
-            gmail.account ?: "НЕ ПОДКЛЮЧЁН",
+            "Account",
+            gmail.account ?: "NOT CONNECTED",
             valueColor = if (gmail.account != null) ArcCyan else OnBackground
         )
         HudNote(
             if (gmail.account != null) {
-                "Пятница проверяет входящие, читает письма и отвечает — отправляет только после вашего «да»."
+                "MAX checks your inbox, reads emails and replies, sending only after your confirmation."
             } else {
-                "После подключения: «есть новые письма?», «прочитай письмо от Ивана», «ответь Ивану: буду в пять»."
+                "After connecting, ask for new emails, read an email from a contact, or ask MAX to reply."
             }
         )
         gmail.message?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = ArcCyan) }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             HudButton(onClick = viewModel::connectGmail, enabled = !gmail.busy, modifier = Modifier.weight(1f)) {
-                Text(if (gmail.account == null) "Подключить Gmail" else "Переподключить")
+                Text(if (gmail.account == null) "Connect Gmail" else "Reconnect")
             }
             if (gmail.account != null) {
-                HudOutlinedButton(onClick = viewModel::disconnectGmail, enabled = !gmail.busy) { Text("Отключить") }
+                HudOutlinedButton(onClick = viewModel::disconnectGmail, enabled = !gmail.busy) { Text("Disconnect") }
             }
         }
     }
@@ -273,12 +273,12 @@ private fun MailPanel(viewModel: SettingsViewModel) {
 @Composable
 private fun LearnedPanel(viewModel: SettingsViewModel) {
     val learned by viewModel.learnedCommands.collectAsStateWithLifecycle()
-    HudPanel("Выученные команды", index = 7) {
+    HudPanel("Learned commands", index = 7) {
         HudNote(
-            "Фразы, которые ИИ однажды разобрал, а теперь Пятница выполняет сама, без ИИ. " +
-                "Скажите «нет, не то» сразу после ошибки — и она забудет; или уберите здесь."
+            "Phrases previously interpreted by AI that MAX can now execute without AI. " +
+                "Say no, that is not right immediately after an error to forget it, or remove it here."
         )
-        if (learned.isEmpty()) HudReadout("Выучено", "0")
+        if (learned.isEmpty()) HudReadout("Learned", "0")
         learned.forEach { (phrase, action) ->
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
@@ -288,14 +288,14 @@ private fun LearnedPanel(viewModel: SettingsViewModel) {
                 IconButton(onClick = { viewModel.forgetLearned(phrase) }) {
                     Icon(
                         Icons.Default.Close,
-                        contentDescription = "Забыть «$phrase»",
+                        contentDescription = "Forget '$phrase'",
                         tint = ArcCyan.copy(alpha = 0.7f)
                     )
                 }
             }
         }
         if (learned.isNotEmpty()) {
-            HudOutlinedButton(onClick = viewModel::forgetAllLearned) { Text("Забыть все") }
+            HudOutlinedButton(onClick = viewModel::forgetAllLearned) { Text("Forget all") }
         }
     }
 }
@@ -303,10 +303,10 @@ private fun LearnedPanel(viewModel: SettingsViewModel) {
 @Composable
 private fun MapsPanel(viewModel: SettingsViewModel) {
     val provider by viewModel.mapsProvider.collectAsStateWithLifecycle()
-    HudPanel("Карты", index = 8) {
-        HudNote("Чем открывать «найди ближайшую кофейню / банк / …». «Как в телефоне» — карты по умолчанию.")
+    HudPanel("Maps", index = 8) {
+        HudNote("Choose the app for nearby place searches. Phone uses your default maps app.")
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            listOf("auto" to "Телефон", "google" to "Google", "yandex" to "Яндекс").forEach { (value, label) ->
+            listOf("auto" to "Phone", "google" to "Google", "yandex" to "Yandex").forEach { (value, label) ->
                 Box(Modifier.weight(1f)) {
                     HudOutlinedButton(
                         onClick = { viewModel.onMapsProviderChange(value) },
