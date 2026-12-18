@@ -46,41 +46,41 @@ fun LocationPanel(viewModel: LocationViewModel = koinViewModel()) {
     var granted by remember { mutableStateOf(locationGranted(context)) }
     val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted = it }
 
-    HudPanel("Местоположение", index = 12) {
+    HudPanel("Location", index = 12) {
         HudNote(
-            "Для погоды без названия места. Город, заданный здесь (или словами «мой город — Геттисберг»), " +
-                "главнее всего; без него — где телефон, если разрешено; иначе — город часового пояса."
+            "Used for weather without a place name. A city set here or by voice takes priority; " +
+                "otherwise phone location is used if allowed, or a city based on the time zone."
         )
         OutlinedTextField(
             value = typed,
             onValueChange = { typed = it },
-            label = { Text("Город по умолчанию") },
-            placeholder = { Text("Пусто — по геолокации") },
+            label = { Text("Default city") },
+            placeholder = { Text("Blank — use location") },
             singleLine = true,
             colors = hudFieldColors(),
             modifier = Modifier.fillMaxWidth()
         )
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Box(Modifier.weight(1f)) {
-                HudButton(onClick = { viewModel.save(typed) }, modifier = Modifier.fillMaxWidth()) { Text("Сохранить") }
+                HudButton(onClick = { viewModel.save(typed) }, modifier = Modifier.fillMaxWidth()) { Text("Save") }
             }
             Box(Modifier.weight(1f)) {
                 HudOutlinedButton(onClick = { viewModel.save("") }, modifier = Modifier.fillMaxWidth()) {
-                    Text("Убрать")
+                    Text("Clear")
                 }
             }
         }
         result?.let { HudNote(it) }
         HudReadout(
-            "Геолокация",
-            if (granted) "РАЗРЕШЕНА" else "НЕ РАЗРЕШЕНА",
+            "Location access",
+            if (granted) "ALLOWED" else "NOT ALLOWED",
             valueColor = if (granted) ArcCyan else OnBackground
         )
         if (!granted) {
             HudOutlinedButton(
                 onClick = { ask.launch(Manifest.permission.ACCESS_COARSE_LOCATION) },
                 modifier = Modifier.fillMaxWidth()
-            ) { Text("Разрешить приблизительное местоположение") }
+            ) { Text("Allow approximate location") }
         }
     }
 }
