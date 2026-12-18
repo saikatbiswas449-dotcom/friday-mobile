@@ -96,17 +96,17 @@ internal fun VoicePanel(viewModel: SettingsViewModel, say: (String) -> Unit) {
         }
     }
 
-    HudPanel("Голос", index = 2) {
+    HudPanel("Voice", index = 2) {
         VoiceModelState(modelState, onDownload = viewModel::downloadVoiceModel)
         HudSwitchRow(
-            title = "Слово «Пятница»",
-            subtitle = "Тихо слушает имя и открывает панель поверх любого приложения",
+            title = "Wake word (Пятница)",
+            subtitle = "Listens for the wake word and opens the panel over any app",
             checked = wakeWordEnabled,
             enabled = modelState is VoskModelManager.DownloadState.Ready || wakeWordEnabled,
             onChange = { enabled ->
                 when {
                     !enabled -> viewModel.onWakeWordToggle(false)
-                    modelState !is VoskModelManager.DownloadState.Ready -> say("Сначала скачайте голосовую модель")
+                    modelState !is VoskModelManager.DownloadState.Ready -> say("Download the voice model first")
                     !wakePermissionsGranted(context) -> permissionLauncher.launch(wakePermissions())
                     !Settings.canDrawOverlays(context) -> {
                         openOverlaySettings(context)
@@ -123,15 +123,15 @@ internal fun VoicePanel(viewModel: SettingsViewModel, say: (String) -> Unit) {
         WakeHealthStatus(visible = wakeWordEnabled)
         BackgroundWorkStatus(visible = wakeWordEnabled)
         HudNote(
-            "Боковая кнопка: выберите Пятницу цифровым помощником — и долгое нажатие будет звать её, " +
-                "даже когда слово выключено. На Samsung также: Дополнительные функции → Боковая кнопка → " +
-                "Нажатие и удержание → Цифровой помощник."
+            "Side button: select MAX as your digital assistant and long press to call it, " +
+                "even when wake word detection is off. On Samsung: Advanced features → Side button → " +
+                "Press and hold → Digital assistant."
         )
         HudOutlinedButton(
             onClick = { com.friday.ai.ui.openDefaultAssistantSettings(context) },
             modifier = Modifier.fillMaxWidth()
         ) {
-            Text("Выбрать цифрового помощника")
+            Text("Select digital assistant")
         }
     }
 }
@@ -140,24 +140,24 @@ internal fun VoicePanel(viewModel: SettingsViewModel, say: (String) -> Unit) {
 private fun VoiceModelState(state: VoskModelManager.DownloadState, onDownload: () -> Unit) {
     when (state) {
         is VoskModelManager.DownloadState.NotDownloaded -> {
-            HudReadout("Модель слова", "НЕ УСТАНОВЛЕНА", valueColor = ErrorColor)
+            HudReadout("Wake word model", "NOT INSTALLED", valueColor = ErrorColor)
             HudOutlinedButton(onClick = onDownload, modifier = Modifier.fillMaxWidth()) {
-                Text("Скачать голосовую модель (~45 МБ)")
+                Text("Download voice model (~45 MB)")
             }
         }
         is VoskModelManager.DownloadState.Downloading -> {
-            HudReadout("Модель слова", "ЗАГРУЗКА ${state.progress}%")
+            HudReadout("Wake word model", "DOWNLOADING ${state.progress}%")
             LinearProgressIndicator(progress = { state.progress / 100f }, modifier = Modifier.fillMaxWidth())
         }
         is VoskModelManager.DownloadState.Extracting -> {
-            HudReadout("Модель слова", "РАСПАКОВКА")
+            HudReadout("Wake word model", "EXTRACTING")
             LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
         }
-        is VoskModelManager.DownloadState.Ready -> HudReadout("Модель слова", "ГОТОВА", valueColor = ArcCyan)
+        is VoskModelManager.DownloadState.Ready -> HudReadout("Wake word model", "READY", valueColor = ArcCyan)
         is VoskModelManager.DownloadState.Error -> {
-            HudReadout("Модель слова", "ОШИБКА", valueColor = ErrorColor)
+            HudReadout("Wake word model", "ERROR", valueColor = ErrorColor)
             HudNote(state.message)
-            HudOutlinedButton(onClick = onDownload, modifier = Modifier.fillMaxWidth()) { Text("Повторить загрузку") }
+            HudOutlinedButton(onClick = onDownload, modifier = Modifier.fillMaxWidth()) { Text("Retry download") }
         }
     }
 }
@@ -175,15 +175,15 @@ internal fun CalibrationPanel(viewModel: SettingsViewModel) {
         viewModel.startCalibration()
     }
 
-    HudPanel("Калибровка", index = 3) {
-        HudNote("Подстраивает Пятницу под ваш голос и шум вокруг, чтобы слово срабатывало надёжно.")
+    HudPanel("Calibration", index = 3) {
+        HudNote("Adjusts MAX to your voice and ambient noise for reliable wake word detection.")
         val current = phase
         if (current != null) {
             Text(phaseText(current), style = MaterialTheme.typography.titleMedium, color = ArcCyan)
             LinearProgressIndicator(progress = { phaseProgress(current) }, modifier = Modifier.fillMaxWidth())
-            HudReadout("Уровень", "%.0f".format(energy))
+            HudReadout("Level", "%.0f".format(energy))
             HudOutlinedButton(onClick = viewModel::cancelCalibration, modifier = Modifier.fillMaxWidth()) {
-                Text("Отменить")
+                Text("Cancel")
             }
         } else {
             message?.let { HudNote(it) }
@@ -195,26 +195,26 @@ internal fun CalibrationPanel(viewModel: SettingsViewModel) {
                 },
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Text(if (isCalibrated || message != null) "Откалибровать заново" else "Откалибровать")
+                Text(if (isCalibrated || message != null) "Recalibrate" else "Calibrate")
             }
         }
         val r = result
         if (isCalibrated && current == null && r != null) {
-            HudReadout("Фоновый шум", "%.0f".format(r.ambientNoise))
-            HudReadout("Ваш голос", "%.0f".format(r.speechEnergy))
-            HudReadout("Порог слова", "%.0f".format(r.wakeWordThreshold))
-            HudReadout("Порог речи", "%.0f".format(r.whisperThreshold))
+            HudReadout("Background noise", "%.0f".format(r.ambientNoise))
+            HudReadout("Your voice", "%.0f".format(r.speechEnergy))
+            HudReadout("Wake word threshold", "%.0f".format(r.wakeWordThreshold))
+            HudReadout("Speech threshold", "%.0f".format(r.whisperThreshold))
         } else if (isCalibrated && current == null) {
-            HudReadout("Статус", "ОТКАЛИБРОВАНО", valueColor = ArcCyan)
+            HudReadout("Status", "CALIBRATED", valueColor = ArcCyan)
         }
     }
 }
 
 private fun phaseText(phase: VoiceCalibrator.Phase): String = when (phase) {
-    VoiceCalibrator.Phase.MEASURING_SILENCE -> "Тишина… измеряю фоновый шум"
-    VoiceCalibrator.Phase.WAITING_FOR_SPEECH -> "Теперь скажите что-нибудь, например «Пятница, открой камеру»"
-    VoiceCalibrator.Phase.MEASURING_SPEECH -> "Продолжайте… измеряю голос"
-    VoiceCalibrator.Phase.DONE -> "Готово"
+    VoiceCalibrator.Phase.MEASURING_SILENCE -> "Stay quiet… measuring ambient noise"
+    VoiceCalibrator.Phase.WAITING_FOR_SPEECH -> "Now say something, for example: open the camera"
+    VoiceCalibrator.Phase.MEASURING_SPEECH -> "Keep speaking… measuring your voice"
+    VoiceCalibrator.Phase.DONE -> "Done"
 }
 
 private fun phaseProgress(phase: VoiceCalibrator.Phase): Float = when (phase) {
@@ -233,14 +233,14 @@ internal fun VoiceProfilePanel(viewModel: SettingsViewModel) {
         if (granted) viewModel.enrollVoice()
     }
 
-    HudPanel("Голосовой профиль", index = 4) {
+    HudPanel("Voice profile", index = 4) {
         val current = profile
         HudReadout(
-            "Доступ",
+            "Access",
             when {
-                current == null -> "ЛЮБОЙ ГОЛОС"
-                !current.coversCommands -> "ТОЛЬКО СЛОВО"
-                else -> "ТОЛЬКО ВЫ"
+                current == null -> "ANY VOICE"
+                !current.coversCommands -> "WAKE WORD ONLY"
+                else -> "ONLY YOU"
             },
             valueColor = if (current?.coversCommands == true) ArcCyan else ErrorColor
         )
@@ -249,7 +249,7 @@ internal fun VoiceProfilePanel(viewModel: SettingsViewModel) {
         val checks by com.friday.ai.service.voice.VoiceChecks.recent.collectAsStateWithLifecycle()
         checks.take(3).forEach { c ->
             HudReadout(
-                if (c.what == "wake word") "Слово «Пятница»" else "Команда",
+                if (c.what == "wake word") "Wake word (Пятница)" else "Command",
                 "%.2f / %.2f %s".format(c.score, c.threshold, if (c.passed) "✓" else "✗"),
                 valueColor = if (c.passed) ArcCyan else ErrorColor
             )
@@ -277,32 +277,32 @@ internal fun VoiceProfilePanel(viewModel: SettingsViewModel) {
                 },
                 enabled = !enrolment.recording,
                 modifier = Modifier.weight(1f)
-            ) { Text(if (current == null) "Записать голос" else "Перезаписать") }
+            ) { Text(if (current == null) "Enroll voice" else "Re-enroll") }
             if (current != null) {
                 HudOutlinedButton(onClick = viewModel::clearVoiceProfile, enabled = !enrolment.recording) {
-                    Text("Сбросить")
+                    Text("Reset")
                 }
             }
         }
         HudNote(
-            "Записывайте там же, где обычно зовёте Пятницу: профиль, снятый в тишине, потом не узнаёт вас в машине."
+            "Enroll where you normally use MAX: a profile recorded in silence may not recognize you in a car."
         )
     }
 }
 
 private fun profileText(profile: VoiceProfile.Profile?): String = when {
     profile == null ->
-        "Пока Пятница откликается на любой голос. Запишите голос — " +
-            "${VoiceProfile.ENROLMENT_PHRASES.size} коротких фраз, и она перестанет реагировать на чужих."
+        "MAX currently responds to any voice. Enroll your voice with " +
+            "${VoiceProfile.ENROLMENT_PHRASES.size} short phrases to restrict responses to your voice."
     !profile.coversCommands ->
-        "Профиль записан только на слове «Пятница», поэтому проверяется лишь пробуждение. " +
-            "Перезапишите, чтобы проверялось и то, что вы говорите дальше."
+        "The profile covers only the wake word, so only wake-up is verified. " +
+            "Re-enroll to verify subsequent commands as well."
     else ->
-        "Проверяется и пробуждение, и команды. Фраз: ${profile.sampleCount}, " +
-            "порог %.2f, похожесть записей %.2f.".format(profile.threshold, profile.cohesion)
+        "Both wake-up and commands are verified. Phrases: ${profile.sampleCount}, " +
+            "threshold %.2f, recording similarity %.2f.".format(profile.threshold, profile.cohesion)
 }
 
-private const val OVERLAY_HINT = "Разрешите «Поверх других приложений» и включите снова"
+private const val OVERLAY_HINT = "Allow display over other apps and enable again"
 
 private fun wakePermissions(): Array<String> = buildList {
     add(Manifest.permission.RECORD_AUDIO)
