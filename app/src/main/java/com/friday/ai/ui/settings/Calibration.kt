@@ -77,11 +77,11 @@ class Calibration(
     }
 
     companion object {
-        const val CANCELLED = "Калибровка отменена — прежние настройки остались."
-        const val TIMED_OUT = "Голос не прозвучал за 10 секунд, микрофон отпущен. " +
-            "Нажмите ещё раз и сразу скажите фразу вслух."
-        const val NO_MICROPHONE = "Микрофон недоступен — разрешите доступ к нему или " +
-            "завершите звонок/запись в другом приложении, затем повторите."
+        const val CANCELLED = "Calibration canceled — previous settings retained."
+        const val TIMED_OUT = "No speech detected for 10 seconds; microphone released. " +
+            "Tap again and immediately speak aloud."
+        const val NO_MICROPHONE = "Microphone unavailable — grant access or " +
+            "end the call or recording in another app, then retry."
 
         fun messageFor(outcome: Outcome): String? = when (outcome) {
             is Outcome.Completed -> null
